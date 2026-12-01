@@ -624,7 +624,8 @@ function buildPassMsg(name, gender, dateStr, price, dayOfWeek, dateKey) {
   var isFri = dayOfWeek === 5;
   var isChuseok = dateKey === '2026-09-24';
   var isHoliday = dateKey === '2026-10-08'; // 목 연휴 특별
-  var isLateStart = isFri || isChuseok || isHoliday;
+  var isXmasEve = dateKey === '2026-12-24'; // 목 크리스마스 이브 (금요일과 동일)
+  var isLateStart = isFri || isChuseok || isHoliday || isXmasEve;
   var startTime = isLateStart ? '오후 8시' : '오후 7시';
   var entryTime = isLateStart ? '19:50' : '18:50';
   return (

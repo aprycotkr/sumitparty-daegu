@@ -340,6 +340,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:cen
 var OPEN_DATE = '2026-07-11';
 var CHUSEOK_DATE = '2026-09-24';
 var HOLIDAY_DATE = '2026-10-08'; // 목 연휴 특별 (20:00 시작)
+var XMAS_EVE_DATE = '2026-12-24'; // 크리스마스 이브 (목, 금요일과 동일)
 var ANNIV_DATE = '2026-11-28'; // 썸잇 1주년 이벤트 (여성 10,000원, 남성 정가)
 var THIRTIES_DATE = '2026-10-04'; // 30대 솔로파티
 
@@ -400,7 +401,7 @@ _statusReady.then(function() {
 
   if (dateText) {
     var isSpecialLate = dateParam === CHUSEOK_DATE || dateParam === HOLIDAY_DATE;
-    var timeStr = (d.getDay() === 5 || isSpecialLate) ? '20:00–23:30' : '19:00–23:30';
+    var timeStr = (d.getDay() === 5 || isSpecialLate || dateParam === XMAS_EVE_DATE) ? '20:00–23:30' : '19:00–23:30';
     var timeDisplay = isSpecialLate ? '19:50 입장 · 20:00–23:30' : timeStr;
     var partyName = '썸잇 솔로파티';
     if (dateParam === THIRTIES_DATE) {
@@ -410,6 +411,7 @@ _statusReady.then(function() {
       document.getElementById('rightAge').textContent = '남 87~98 / 여 88~00년생';
     }
     if (dateParam === ANNIV_DATE) partyName = '썸잇 1주년 이벤트';
+    if (dateParam === XMAS_EVE_DATE) partyName = '썸잇 크리스마스 이브 파티';
     document.getElementById('mainTitle').innerHTML = partyName+'<br>'+dateText+'<br>대구점';
     document.getElementById('metaDate').innerHTML = '📅 '+dateText;
     document.getElementById('metaTime').innerHTML = '🕒 '+timeDisplay;

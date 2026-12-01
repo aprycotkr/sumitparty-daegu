@@ -480,13 +480,17 @@ window._fbStatusRef = firebase.database().ref('/daegu/dateStatus');
       if (results.length < n && now < e.cutoff) results.push({ date: e.date, dayType: e.dayType });
     });
     var CLOSED_FRIS = ['2026-10-30', '2026-11-20', '2026-11-27']; // 예약 닫은 금요일
+    var SPECIAL_THUS = ['2026-12-24']; // 목 특별 (크리스마스 이브, 금요일과 동일 20:00~23:30)
     var fri = new Date('2026-10-09T00:00:00');
     while (results.length < n) {
       var sat = new Date(fri); sat.setDate(sat.getDate() + 1);
       var friCutoff = new Date(fri); friCutoff.setHours(20,0,0,0);
       var satCutoff = new Date(sat); satCutoff.setHours(19,0,0,0);
+      var thu = new Date(fri); thu.setDate(thu.getDate() - 1);
+      var thuCutoff = new Date(thu); thuCutoff.setHours(20,0,0,0);
+      if (SPECIAL_THUS.indexOf(thu.getFullYear()+'-'+String(thu.getMonth()+1).padStart(2,'0')+'-'+String(thu.getDate()).padStart(2,'0')) !== -1 && now < thuCutoff) results.push({ date: new Date(thu), dayType: 'special' });
       var friOpen = CLOSED_FRIS.indexOf(fri.getFullYear()+'-'+String(fri.getMonth()+1).padStart(2,'0')+'-'+String(fri.getDate()).padStart(2,'0')) === -1;
-      if (friOpen && now < friCutoff) results.push({ date: new Date(fri), dayType: 'fri' });
+      if (results.length < n && friOpen && now < friCutoff) results.push({ date: new Date(fri), dayType: 'fri' });
       if (results.length < n && now < satCutoff) results.push({ date: new Date(sat), dayType: 'sat' });
       fri.setDate(fri.getDate() + 7);
     }
@@ -823,13 +827,17 @@ window._fbStatusRef = firebase.database().ref('/daegu/dateStatus');
   }
   if (!nextParty) {
     var CLOSED_FRIS = ['2026-10-30', '2026-11-20', '2026-11-27']; // 예약 닫은 금요일
+    var SPECIAL_THUS = ['2026-12-24']; // 목 특별 (크리스마스 이브, 금요일과 동일 20:00~23:30)
     var fri = new Date('2026-10-09T00:00:00');
     while (!nextParty) {
       var sat = new Date(fri); sat.setDate(sat.getDate() + 1);
       var friCutoff = new Date(fri); friCutoff.setHours(20,0,0,0);
       var satCutoff = new Date(sat); satCutoff.setHours(19,0,0,0);
+      var thu = new Date(fri); thu.setDate(thu.getDate() - 1);
+      var thuCutoff = new Date(thu); thuCutoff.setHours(20,0,0,0);
       var friOpen = CLOSED_FRIS.indexOf(fri.getFullYear()+'-'+String(fri.getMonth()+1).padStart(2,'0')+'-'+String(fri.getDate()).padStart(2,'0')) === -1;
-      if (friOpen && now < friCutoff) { nextParty = new Date(fri); nextDayType = 'fri'; }
+      if (SPECIAL_THUS.indexOf(thu.getFullYear()+'-'+String(thu.getMonth()+1).padStart(2,'0')+'-'+String(thu.getDate()).padStart(2,'0')) !== -1 && now < thuCutoff) { nextParty = new Date(thu); nextDayType = 'special'; }
+      else if (friOpen && now < friCutoff) { nextParty = new Date(fri); nextDayType = 'fri'; }
       else if (now < satCutoff) { nextParty = new Date(sat); nextDayType = 'sat'; }
       else fri.setDate(fri.getDate() + 7);
     }

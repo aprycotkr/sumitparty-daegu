@@ -196,6 +196,7 @@ firebase.initializeApp({
 
 var CHUSEOK_DATE = '2026-09-24';
 var HOLIDAY_DATE = '2026-10-08'; // 목 연휴 특별 (20:00 시작)
+var XMAS_EVE_DATE = '2026-12-24'; // 크리스마스 이브 (목, 금요일과 동일 20:00~23:30)
 var ANNIV_DATE = '2026-11-28'; // 썸잇 1주년 이벤트 (여성 10,000원, 남성 정가)
 var THIRTIES_DATE = '2026-10-04'; // 30대 솔로파티 (남 87~98년생 / 여 88~00년생)
 var DAY_NAMES = ['일','월','화','수','목','금','토'];
@@ -230,13 +231,17 @@ function getPartyDates(n) {
     if (results.length < n && now < e.cutoff) results.push({ date: e.date, dayType: e.dayType });
   });
   var CLOSED_FRIS = ['2026-10-30', '2026-11-20', '2026-11-27']; // 예약 닫은 금요일
+  var SPECIAL_THUS = ['2026-12-24']; // 목 특별 (크리스마스 이브, 금요일과 동일 20:00~23:30)
   var fri = new Date('2026-10-09T00:00:00');
   while (results.length < n) {
     var sat = new Date(fri); sat.setDate(sat.getDate() + 1);
     var friCutoff = new Date(fri); friCutoff.setHours(20,0,0,0);
     var satCutoff = new Date(sat); satCutoff.setHours(19,0,0,0);
+    var thu = new Date(fri); thu.setDate(thu.getDate() - 1);
+    var thuCutoff = new Date(thu); thuCutoff.setHours(20,0,0,0);
+    if (SPECIAL_THUS.indexOf(thu.getFullYear()+'-'+String(thu.getMonth()+1).padStart(2,'0')+'-'+String(thu.getDate()).padStart(2,'0')) !== -1 && now < thuCutoff) results.push({ date: new Date(thu), dayType: 'special' });
     var friOpen = CLOSED_FRIS.indexOf(fri.getFullYear()+'-'+String(fri.getMonth()+1).padStart(2,'0')+'-'+String(fri.getDate()).padStart(2,'0')) === -1;
-    if (friOpen && now < friCutoff) results.push({ date: new Date(fri), dayType: 'fri' });
+    if (results.length < n && friOpen && now < friCutoff) results.push({ date: new Date(fri), dayType: 'fri' });
     if (results.length < n && now < satCutoff) results.push({ date: new Date(sat), dayType: 'sat' });
     fri.setDate(fri.getDate() + 7);
   }
@@ -340,6 +345,7 @@ function renderSchedule() {
       var isThirties = ds === THIRTIES_DATE;
       var isHoliday = ds === HOLIDAY_DATE;
       var isAnniv = ds === ANNIV_DATE;
+      var isXmasEve = ds === XMAS_EVE_DATE;
       var eb = isEarlyBird(ds) && !isAnniv;
 
       var statusEl;
@@ -351,6 +357,8 @@ function renderSchedule() {
         statusEl = '<div class="date-card-status"><span class="date-card-badge-soon">마감임박</span></div>';
       } else if (isChuseok) {
         statusEl = '<div class="date-card-status"><span class="date-card-badge-special">추석특별</span></div>';
+      } else if (isXmasEve) {
+        statusEl = '<div class="date-card-status"><span class="date-card-badge-special">🎄 이브</span></div>';
       } else if (isHoliday) {
         statusEl = '<div class="date-card-status"><span class="date-card-badge-special">연휴특별</span></div>';
       } else if (isThirties) {
