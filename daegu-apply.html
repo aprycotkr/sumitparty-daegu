@@ -518,6 +518,7 @@ const DAEGU_CONFIG = {
   THIRTIES_DATES:           ['2026-10-04', '2026-12-11'],  // 30대 솔로파티 날짜 (12/11 금은 금요일과 동일 시간)
   ANNIV_DATE:               '2026-11-28',  // 썸잇 1주년 이벤트 (여성 1만원, 남성 정가)
   ANNIV_PRICES:             { '남성': 62000, '여성': 10000 },
+  THIRTIES_MALE_PRICE:      63000,  // 30대 솔로파티 남성 참가비 (얼리버드 없음, 여성은 일반과 동일)
   THIRTIES_BIRTH_YEARS:     { '남성': [1987, 1999], '여성': [1988, 2001] }
 };
 
@@ -533,6 +534,7 @@ function isEarlybirdDate(dateKey) {
 
 function getEffectivePrice(gender) {
   var date = fd && fd.date;
+  if (gender === '남성' && DAEGU_CONFIG.THIRTIES_DATES.includes(date)) return DAEGU_CONFIG.THIRTIES_MALE_PRICE;
   var map;
   if (date === DAEGU_CONFIG.OPEN_DATE) {
     map = DAEGU_CONFIG.OPEN_PRICES;

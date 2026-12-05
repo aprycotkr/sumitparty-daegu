@@ -310,6 +310,11 @@ function getPriceHtml(ds) {
   if (ds === ANNIV_DATE) {
     return '<div class="info-price"><span class="info-price-eb">1주년 이벤트</span>남 <strong>62,000원</strong> &nbsp;·&nbsp; 여 <s>45,000</s> <strong>10,000원</strong></div>';
   }
+  if (THIRTIES_DATES.indexOf(ds) !== -1) {
+    return eb
+      ? '<div class="info-price"><span class="info-price-eb">여성 얼리버드</span>남 <strong>63,000원</strong> &nbsp;·&nbsp; 여 <s>45,000</s> <strong>40,000원</strong></div>'
+      : '<div class="info-price">남성 63,000원 &nbsp;·&nbsp; 여성 45,000원</div>';
+  }
   if (ds === CHUSEOK_DATE) {
     return eb
       ? '<div class="info-price"><span class="info-price-eb">여성 얼리버드</span>남 <strong>55,000원</strong> &nbsp;·&nbsp; 여 <s>40,000</s> <strong>35,000원</strong></div>'

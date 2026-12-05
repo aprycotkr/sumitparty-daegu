@@ -495,6 +495,13 @@ _statusReady.then(function() {
         '<span style="font-size:0.65rem;text-decoration:line-through;opacity:0.5">여 45,000원</span><br>남 62,000 / 여 40,000원';
       document.getElementById('cardTopStatus').textContent = '🏷️ 여성 얼리버드 할인 적용 중';
     }
+    // 30대 솔로파티: 남성 63,000원 (여성은 일반과 동일)
+    if (THIRTIES_DATES.indexOf(dateParam) !== -1) {
+      ['leftPriceMain', 'rightPriceMain'].forEach(function(id) {
+        var pe = document.getElementById(id);
+        if (pe) pe.innerHTML = pe.innerHTML.replace(/남 62,000/g, '남 63,000');
+      });
+    }
   }
 })();
 
