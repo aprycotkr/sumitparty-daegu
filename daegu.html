@@ -843,6 +843,7 @@ function toggleFaq(el) {
 (function(){
   var CLOSED_FRIS = ['2026-10-30', '2026-11-20', '2026-11-27']; // 예약 닫은 금요일
   var SPECIAL_THUS = ['2026-12-24']; // 목 특별 (크리스마스 이브, 금요일과 동일 20:00~23:30)
+  var THIRTIES_DATES = ['2026-12-11']; // 30대 솔로파티 (금요일과 동일 20:00~23:30)
   var DN = ['일','월','화','수','목','금','토'];
   function key(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
   var now = new Date(), nxt = null, dayType = 'sat';
@@ -876,6 +877,7 @@ function toggleFaq(el) {
   function render(map){
     var st = (map && map[ds]) || {};
     var lbl = (nxt.getMonth()+1)+'월 '+nxt.getDate()+'일 ('+DN[nxt.getDay()]+')';
+    if (THIRTIES_DATES.indexOf(ds) !== -1) lbl += ' · 30대';
     var ms = KO[st.male] || st.male || '정상', fs = KO[st.female] || st.female || '정상';
     var mL = st.maleRemaining != null ? st.maleRemaining : st.maleLeft;
     var fL = st.femaleRemaining != null ? st.femaleRemaining : st.femaleLeft;

@@ -343,6 +343,7 @@ var HOLIDAY_DATE = '2026-10-08'; // 목 연휴 특별 (20:00 시작)
 var XMAS_EVE_DATE = '2026-12-24'; // 크리스마스 이브 (목, 금요일과 동일)
 var ANNIV_DATE = '2026-11-28'; // 썸잇 1주년 이벤트 (여성 10,000원, 남성 정가)
 var THIRTIES_DATE = '2026-10-04'; // 30대 솔로파티
+var THIRTIES_DATES = ['2026-10-04', '2026-12-11']; // 30대 솔로파티 날짜 (12/11 금은 금요일과 동일 시간)
 
 var _statusMap = {};
 firebase.initializeApp({
@@ -404,8 +405,8 @@ _statusReady.then(function() {
     var timeStr = (d.getDay() === 5 || isSpecialLate || dateParam === XMAS_EVE_DATE) ? '20:00–23:30' : '19:00–23:30';
     var timeDisplay = isSpecialLate ? '19:50 입장 · 20:00–23:30' : timeStr;
     var partyName = '썸잇 솔로파티';
-    if (dateParam === THIRTIES_DATE) {
-      timeDisplay = '19:00–23:00';
+    if (THIRTIES_DATES.indexOf(dateParam) !== -1) {
+      if (dateParam === THIRTIES_DATE) timeDisplay = '19:00–23:00';
       partyName = '썸잇 30대 솔로파티';
       document.getElementById('leftAge').textContent = '남 87~98년생 / 여 88~00년생';
       document.getElementById('rightAge').textContent = '남 87~98 / 여 88~00년생';
