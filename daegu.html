@@ -347,6 +347,11 @@ footer{background:var(--dark);border-top:1px solid rgba(255,255,255,0.05);paddin
 .sc-time-range{font-family:var(--font-body);font-size:20px;font-weight:500}
 .schedule-link{display:inline-flex;align-items:center;gap:20px;color:var(--gold-light);font-size:16px;min-height:48px;margin-top:16px;text-underline-offset:6px}
 .reviews-intro{margin-bottom:0}
+.sc-special{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 20px;padding:20px 24px;border:1px solid rgba(201,169,110,0.45);border-radius:8px;background:rgba(201,169,110,0.08);color:var(--white);text-decoration:none}
+.sc-special-tag{display:inline-block;font-size:12px;font-weight:600;color:#111;background:var(--gold);border-radius:100px;padding:3px 10px;margin-bottom:8px}
+.sc-special-title{font-size:18px;font-weight:600;letter-spacing:-.02em;line-height:1.4}
+.sc-special-sub{font-size:14px;color:#c9c7c3;margin-top:4px;line-height:1.6}
+.sc-special-arrow{color:var(--gold-light);font-size:20px;flex-shrink:0}
 .review-more-btn{font-size:15px;letter-spacing:0;min-height:48px;padding:14px 20px;margin-top:28px}
 /* ── REVIEW SLIDER (스와이프) ── */
 .rv-slider{margin-top:28px}
@@ -573,6 +578,15 @@ window._fbStatusRef = firebase.database().ref('/daegu/dateStatus');
       <div class="sc-time-col"><div class="sc-day-name">금요일</div><div class="sc-time-range">20:00 – 23:30</div></div>
       <div class="sc-time-col"><div class="sc-day-name">토요일</div><div class="sc-time-range">19:00 – 23:30</div></div>
     </div>
+    <a href="daegu-party.html?date=2026-12-11" class="sc-special" id="scThirties">
+      <div>
+        <span class="sc-special-tag">30대 솔로파티</span>
+        <div class="sc-special-title">12월 11일 (금) · 20:00 – 23:30</div>
+        <div class="sc-special-sub">남 87~99년생 · 여 88~01년생</div>
+      </div>
+      <span class="sc-special-arrow" aria-hidden="true">→</span>
+    </a>
+    <script>if (new Date() >= new Date('2026-12-11T20:00:00')) document.getElementById('scThirties').style.display = 'none';</script>
     <p class="schedule-note">매주 금·토 운영 · 특별 일정은 예약 페이지에서 확인해주세요.</p>
     <a href="daegu-booking.html" class="schedule-link">지금 자리 확인하기 <span aria-hidden="true">→</span></a>
   </div>
