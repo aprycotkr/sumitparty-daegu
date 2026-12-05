@@ -207,7 +207,7 @@ var XMAS_EVE_DATE = '2026-12-24'; // 크리스마스 이브 (목, 금요일과 �
 // 날짜 카드 리본 (부산점과 동일)
 var RIBBON_DATES = { '2026-12-24': '🎄 이브', '2026-12-25': '🎄 크리스마스' };
 var ANNIV_DATE = '2026-11-28'; // 썸잇 1주년 이벤트 (여성 10,000원, 남성 정가)
-var THIRTIES_DATE = '2026-10-04'; // 30대 솔로파티 (남 87~98년생 / 여 88~00년생)
+var THIRTIES_DATE = '2026-10-04'; // 30대 솔로파티 (남 87~99년생 / 여 88~01년생)
 var THIRTIES_DATES = ['2026-10-04', '2026-12-11']; // 30대 솔로파티 날짜 (12/11 금은 금요일과 동일 20:00~23:30)
 var DAY_NAMES = ['일','월','화','수','목','금','토'];
 var MONTH_NAMES = ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
@@ -415,7 +415,7 @@ function renderSchedule() {
         + '</div>'
         + (isSoonPanel ? '<span class="soon-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>마감임박</span>' : '')
         + '</div>'
-        + (THIRTIES_DATES.indexOf(selectedDate.ds) !== -1 ? '<div class="info-price" style="margin-bottom:0.5rem;padding-bottom:0;border-bottom:none;font-weight:600">30대 솔로파티 · 남 87~98년생 / 여 88~00년생</div>' : '')
+        + (THIRTIES_DATES.indexOf(selectedDate.ds) !== -1 ? '<div class="info-price" style="margin-bottom:0.5rem;padding-bottom:0;border-bottom:none;font-weight:600">30대 솔로파티 · 남 87~99년생 / 여 88~01년생</div>' : '')
         + getPriceHtml(selectedDate.ds)
         + seatsHtml
         + '<button class="cta-btn" onclick="goToApply(\'' + selectedDate.ds + '\')">' + btnLabel + '</button>'
