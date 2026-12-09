@@ -240,7 +240,7 @@ function getPartyDates(n) {
   explicit.forEach(function(e) {
     if (results.length < n && now < e.cutoff) results.push({ date: e.date, dayType: e.dayType });
   });
-  var CLOSED_FRIS = ['2026-10-30', '2026-11-20', '2026-11-27']; // 예약 닫은 금요일
+  var CLOSED_FRIS = ['2026-10-30', '2026-11-20', '2026-11-27', '2026-12-11']; // 예약 닫은 금요일
   var SPECIAL_THUS = ['2026-12-24']; // 목 특별 (크리스마스 이브, 금요일과 동일 20:00~23:30)
   var fri = new Date('2026-10-09T00:00:00');
   while (results.length < n) {
