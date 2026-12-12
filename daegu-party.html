@@ -405,6 +405,10 @@ _statusReady.then(function() {
     var timeStr = (d.getDay() === 5 || isSpecialLate || dateParam === XMAS_EVE_DATE) ? '20:00–23:30' : '19:00–23:30';
     var timeDisplay = isSpecialLate ? '19:50 입장 · 20:00–23:30' : timeStr;
     var partyName = '썸잇 솔로파티';
+    if (dateParam >= '2027-01-01') { // 2027년 1월 파티부터 08년생 참가 가능
+      document.getElementById('leftAge').textContent = '90~08년생 (남녀 동일)';
+      document.getElementById('rightAge').textContent = '90~08년생';
+    }
     if (THIRTIES_DATES.indexOf(dateParam) !== -1) {
       if (dateParam === THIRTIES_DATE) timeDisplay = '19:00–23:00';
       partyName = '썸잇 30대 솔로파티';

@@ -684,8 +684,8 @@ async function step2Next() {
     if (range && (yr < range[0] || yr > range[1])) {
       document.getElementById('bdayErr').textContent = `30대 솔로파티는 ${fd.gender} ${String(range[0]).slice(2)}~${String(range[1]).slice(2)}년생만 참가 가능합니다.`; return;
     }
-  } else if (yr < 1990 || yr > 2007) {
-    document.getElementById('bdayErr').textContent = '올바른 생년월일을 입력해주세요. (90~07년생)'; return;
+  } else if (yr < 1990 || yr > (fd.date >= '2027-01-01' ? 2008 : 2007)) {  // 2027년 1월 파티부터 08년생 참가 가능
+    document.getElementById('bdayErr').textContent = '올바른 생년월일을 입력해주세요. (90~' + (fd.date >= '2027-01-01' ? '08' : '07') + '년생)'; return;
   }
   document.getElementById('bdayErr').textContent = '';
   fd.name = nm; fd.byear = by; fd.bmonth = String(mo); fd.bday = String(dy);
