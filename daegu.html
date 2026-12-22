@@ -846,7 +846,7 @@ if (new Date() >= new Date('2027-01-01T00:00:00')) document.querySelectorAll('.a
 /* ── 다음 파티 (대구: 매주 금·토 + 특별 목요일) ── */
 (function(){
   var CLOSED_FRIS = ['2026-10-30', '2026-11-20', '2026-11-27', '2026-12-11']; // 예약 닫은 금요일
-  var SPECIAL_THUS = ['2026-12-24']; // 목 특별 (크리스마스 이브, 금요일과 동일 20:00~23:30)
+  var SPECIAL_THUS = ['2026-12-24', '2026-12-31']; // 목 특별 (크리스마스 이브·2026 마지막 파티, 금요일과 동일 20:00~23:30)
   var THIRTIES_DATES = ['2026-12-11']; // 30대 솔로파티 (금요일과 동일 20:00~23:30)
   var DN = ['일','월','화','수','목','금','토'];
   function key(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }

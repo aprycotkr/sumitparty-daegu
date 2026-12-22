@@ -282,7 +282,7 @@ const EXPLICIT_DATES = [
 ];
 
 const CLOSED_FRIS = ['2026-10-30', '2026-11-20', '2026-11-27', '2026-12-11']; // 예약 닫은 금요일
-const SPECIAL_THUS = ['2026-12-24']; // 목 특별 (크리스마스 이브)
+const SPECIAL_THUS = ['2026-12-24', '2026-12-31']; // 목 특별 (크리스마스 이브·2026 마지막 파티)
 
 function getPartyDates() {
   const result = EXPLICIT_DATES.map(ds => ({ dateStr: ds, d: new Date(ds + 'T00:00:00') }));

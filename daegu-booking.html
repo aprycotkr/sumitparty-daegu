@@ -113,6 +113,8 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:cen
 .date-card.xmas.selected{background:var(--gold);border-color:#B91C1C}
 .date-card-ribbon.xmas{background:#B91C1C;color:#fff;font-size:0.6rem;padding:3px 6px}
 .date-card.selected .date-card-ribbon.xmas{background:#fff;color:#B91C1C}
+.date-card-ribbon.newyear{background:linear-gradient(90deg,#1a1a1a,#3a2d14);color:#F5D98B;font-size:0.6rem;padding:3px 6px}
+.date-card.selected .date-card-ribbon.newyear{background:#fff;color:#8A6B3A}
 .date-card-badge-special{display:inline-flex;align-items:center;background:rgba(201,169,110,0.13);border:1px solid rgba(201,169,110,0.4);color:#8A6B3A;font-size:0.52rem;font-weight:700;letter-spacing:0.06em;padding:2px 7px;border-radius:20px}
 .date-card.selected .date-card-badge-special{background:rgba(255,255,255,0.2);border-color:rgba(255,255,255,0.4);color:#fff}
 
@@ -205,7 +207,8 @@ var CHUSEOK_DATE = '2026-09-24';
 var HOLIDAY_DATE = '2026-10-08'; // 목 연휴 특별 (20:00 시작)
 var XMAS_EVE_DATE = '2026-12-24'; // 크리스마스 이브 (목, 금요일과 동일 20:00~23:30)
 // 날짜 카드 리본 (부산점과 동일)
-var RIBBON_DATES = { '2026-12-24': '🎄 이브', '2026-12-25': '🎄 크리스마스' };
+var RIBBON_DATES = { '2026-12-24': '🎄 이브', '2026-12-25': '🎄 크리스마스', '2026-12-31': '🎆 2026 마지막' };
+var RIBBON_CLASS = { '2026-12-31': 'newyear' }; // 기본은 xmas(빨강)
 var ANNIV_DATE = '2026-11-28'; // 썸잇 1주년 이벤트 (여성 10,000원, 남성 정가)
 var THIRTIES_DATE = '2026-10-04'; // 30대 솔로파티 (남 87~99년생 / 여 88~01년생)
 var THIRTIES_DATES = ['2026-10-04', '2026-12-11']; // 30대 솔로파티 날짜 (12/11 금은 금요일과 동일 20:00~23:30)
@@ -241,7 +244,7 @@ function getPartyDates(n) {
     if (results.length < n && now < e.cutoff) results.push({ date: e.date, dayType: e.dayType });
   });
   var CLOSED_FRIS = ['2026-10-30', '2026-11-20', '2026-11-27', '2026-12-11']; // 예약 닫은 금요일
-  var SPECIAL_THUS = ['2026-12-24']; // 목 특별 (크리스마스 이브, 금요일과 동일 20:00~23:30)
+  var SPECIAL_THUS = ['2026-12-24', '2026-12-31']; // 목 특별 (크리스마스 이브·2026 마지막 파티, 금요일과 동일 20:00~23:30)
   var fri = new Date('2026-10-09T00:00:00');
   while (results.length < n) {
     var sat = new Date(fri); sat.setDate(sat.getDate() + 1);
@@ -386,7 +389,7 @@ function renderSchedule() {
       return '<div class="date-card' + (xmasRibbon ? ' xmas' : '') + (st.disabled ? ' disabled' : '') + (isSelected ? ' selected' : '') + '"'
         + (onclickVal ? ' onclick="' + onclickVal + '"' : '') + '>'
         + '<span class="date-dot" style="background:' + st.dot + '"></span>'
-        + (xmasRibbon ? '<span class="date-card-ribbon xmas">' + xmasRibbon + '</span>' : '')
+        + (xmasRibbon ? '<span class="date-card-ribbon ' + (RIBBON_CLASS[ds] || 'xmas') + '">' + xmasRibbon + '</span>' : '')
         + '<div class="date-card-dow">' + DAY_NAMES[dow] + '</div>'
         + '<div class="date-card-num">' + (mo+1) + '/' + d + '</div>'
         + statusEl
