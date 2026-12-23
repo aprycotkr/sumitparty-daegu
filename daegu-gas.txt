@@ -81,9 +81,10 @@ function resetAndRebuildRoster() {
   rosterSheet.clearFormats();
 
   // 열 숨김 해제 후 너비 초기화 (다시 설정되도록)
-  try { rosterSheet.showColumns(5); } catch(e) {}
+  try { rosterSheet.showColumns(5, 2); } catch(e) {}
   const props = PropertiesService.getScriptProperties();
   props.deleteProperty('rosterColsInit');
+  props.deleteProperty('rosterColsInit2');
 
   // 재생성
   updateRosterSheet();
@@ -143,8 +144,7 @@ function getHeadcount() {
   const roster = ss.getSheetByName('시트1') || ss.getSheets()[0];
   const data = {};
   if (roster && roster.getName() !== CONFIG.SHEET_NAME && roster.getLastRow() > 0) {
-    const MAX = 35; // updateRosterSheet 섹션 인원 칸 수와 동일
-    const vals = roster.getRange(1, 1, roster.getLastRow(), 5).getValues();
+    const vals = roster.getRange(1, 1, roster.getLastRow(), 6).getValues();
     const todayKey = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd');
     for (let r = 0; r < vals.length; r++) {
       const marker = String(vals[r][4] || '');
@@ -152,7 +152,8 @@ function getHeadcount() {
       const dateKey = marker.slice(9);
       if (dateKey < todayKey) continue;
       let male = 0, female = 0;
-      for (let k = r + 2; k < Math.min(r + 2 + MAX, vals.length); k++) {
+      const slots = Number(vals[r][5]) || ROSTER_LEGACY_SLOTS; // F열: 섹션 칸 수
+      for (let k = r + 2; k < Math.min(r + 2 + slots, vals.length); k++) {
         if (String(vals[k][0] || '').trim()) male++;
         if (String(vals[k][2] || '').trim()) female++;
       }
@@ -799,6 +800,13 @@ function wasMetaCapiAccepted(eventName, eventId) {
   return false;
 }
 
+// ── 명단(시트1) 정원 ─────────────────────────────────────────
+// 날짜 섹션마다 남녀 각각 ROSTER_MAX_* 칸까지 받음. 숫자만 바꾸면 이후 업데이트 때 자동 반영됨
+// (오늘 이후 날짜 섹션은 칸이 모자라면 행을 끼워 넣어 늘림 / F열(숨김)에 섹션 칸 수 기록)
+const ROSTER_MAX_M = 45;
+const ROSTER_MAX_F = 35;
+const ROSTER_LEGACY_SLOTS = 35; // 칸 수 기록이 없는 예전 섹션의 칸 수
+
 // ── 합격자 명단 자동 정리 (시트1) ────────────────────────────
 // 날짜별 고정 28행 구조 (getLastRow 대신 nextRow로 직접 위치 추적):
 //   +0  날짜 헤더 수식  |  E열: __DATE__:yyyy-MM-dd 마커
@@ -813,8 +821,8 @@ function updateRosterSheet() {
   const rosterSheet = ss.getSheetByName('시트1') || ss.getSheets()[0];
   if (!rosterSheet || rosterSheet.getName() === CONFIG.SHEET_NAME) return;
 
-  const MAX = 35;
-  const SEC = 2 + MAX + 1; // 섹션 1개 = 헤더(1) + 열헤더(1) + 데이터(35) + 빈행(1) = 38
+  const MAX = Math.max(ROSTER_MAX_M, ROSTER_MAX_F); // 새 섹션 칸 수
+  const SEC_EXTRA = 3; // 섹션 1개 = 헤더(1) + 열헤더(1) + 데이터(칸 수) + 빈행(1)
   const DOW = ['일','월','화','수','목','금','토'];
 
   // 합격자 날짜별 수집
@@ -868,15 +876,39 @@ function updateRosterSheet() {
   }
 
   // 기존 날짜 섹션 탐색 (E열 __DATE__: 마커 기반)
-  const sheetLastRow = rosterSheet.getLastRow();
-  const sectionMap = {};
-  if (sheetLastRow > 0) {
-    const markerVals = rosterSheet.getRange(1, 5, sheetLastRow, 1).getValues();
-    for (let r = 0; r < markerVals.length; r++) {
-      const m = String(markerVals[r][0] || '');
-      if (m.startsWith('__DATE__:')) sectionMap[m.slice(9)] = r + 1;
+  // 섹션별 칸 수: F열 기록 > 다음 섹션까지 간격 > 예전 기본값(35)
+  let sectionMap = {}, slotsMap = {};
+  function scanSections() {
+    sectionMap = {}; slotsMap = {};
+    const lastRow = rosterSheet.getLastRow();
+    if (lastRow <= 0) return;
+    const vals = rosterSheet.getRange(1, 5, lastRow, 2).getValues();
+    const starts = [];
+    for (let r = 0; r < vals.length; r++) {
+      const m = String(vals[r][0] || '');
+      if (m.startsWith('__DATE__:')) { sectionMap[m.slice(9)] = r + 1; starts.push({ key: m.slice(9), row: r + 1, slots: Number(vals[r][1]) || 0 }); }
     }
+    starts.sort(function(a, b) { return a.row - b.row; });
+    starts.forEach(function(s, i) {
+      let slots = s.slots;
+      if (!slots && i + 1 < starts.length) slots = starts[i + 1].row - s.row - SEC_EXTRA;
+      if (!slots || slots <= 0) slots = ROSTER_LEGACY_SLOTS;
+      slotsMap[s.key] = slots;
+    });
   }
+  scanSections();
+
+  // 오늘 이후 섹션 중 칸이 모자란 곳은 행을 끼워 넣어 MAX칸으로 늘림 (아래 섹션부터 처리해야 위치가 안 꼬임)
+  const todayKey = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd');
+  const toGrow = Object.keys(sectionMap)
+    .filter(function(k) { return k >= todayKey && slotsMap[k] < MAX; })
+    .sort(function(a, b) { return sectionMap[b] - sectionMap[a]; });
+  toGrow.forEach(function(k) {
+    const lastDataRow = sectionMap[k] + 2 + slotsMap[k] - 1;
+    rosterSheet.insertRowsAfter(lastDataRow, MAX - slotsMap[k]);
+    rosterSheet.getRange(sectionMap[k], 6).setValue(MAX);
+  });
+  if (toGrow.length) scanSections();
 
   // 열 너비 최초 1회 설정
   const props = PropertiesService.getScriptProperties();
@@ -888,18 +920,22 @@ function updateRosterSheet() {
     rosterSheet.hideColumns(5);
     props.setProperty('rosterColsInit', '1');
   }
+  if (!props.getProperty('rosterColsInit2')) {
+    rosterSheet.hideColumns(6); // F열: 섹션 칸 수 기록
+    props.setProperty('rosterColsInit2', '1');
+  }
 
   // 새 섹션 시작 위치를 getLastRow 대신 직접 계산
   // (빈 문자열 setValues는 getLastRow에 반영 안 됨)
   let nextRow = 1;
   Object.keys(sectionMap).forEach(function(key) {
-    nextRow = Math.max(nextRow, sectionMap[key] + SEC);
+    nextRow = Math.max(nextRow, sectionMap[key] + SEC_EXTRA + slotsMap[key]);
   });
 
   // 날짜별 섹션 생성/업데이트
   Object.keys(dateMap).sort().forEach(function(dateStr) {
-    const male   = dateMap[dateStr].male.slice(0, MAX);
-    const female = dateMap[dateStr].female.slice(0, MAX);
+    const male   = dateMap[dateStr].male;
+    const female = dateMap[dateStr].female;
     const d      = new Date(dateStr + 'T00:00:00+09:00');
     const label  = (d.getMonth()+1) + '월 ' + d.getDate() + '일 (' + DOW[d.getDay()] + ')';
 
@@ -907,14 +943,15 @@ function updateRosterSheet() {
 
     if (!startRow) {
       startRow = nextRow;
-      nextRow  = startRow + SEC;
+      nextRow  = startRow + SEC_EXTRA + MAX;
       sectionMap[dateStr] = startRow;
+      slotsMap[dateStr] = MAX;
 
       // 날짜 헤더
       rosterSheet.getRange(startRow, 1, 1, 4).merge()
         .setBackground('#1a1a1a').setFontColor('#C9A96E')
         .setFontWeight('bold').setFontSize(12).setHorizontalAlignment('center');
-      rosterSheet.getRange(startRow, 5).setValue('__DATE__:' + dateStr);
+      rosterSheet.getRange(startRow, 5, 1, 2).setValues([['__DATE__:' + dateStr, MAX]]);
 
       // 열 헤더
       rosterSheet.getRange(startRow + 1, 1, 1, 2)
@@ -924,16 +961,19 @@ function updateRosterSheet() {
         .setValues([['이름', '연락처']])
         .setBackground('#200d0d').setFontColor('#ff8888').setFontWeight('bold').setFontSize(10);
 
-      // 25행 빈 슬롯 미리 생성
+      // 빈 슬롯 미리 생성
       const emptyRows = Array.from({length: MAX}, function(){ return ['','','','']; });
       rosterSheet.getRange(startRow + 2, 1, MAX, 4).setValues(emptyRows);
     }
 
     // 합격자 + 수동 추가 인원 병합 후 기록
     const autoStart = startRow + 2;
+    const slots = slotsMap[dateStr];             // 이 섹션의 칸 수 (지난 날짜는 예전 35칸 그대로)
+    const capM  = Math.min(ROSTER_MAX_M, slots);
+    const capF  = Math.min(ROSTER_MAX_F, slots);
 
     // 기존 슬롯 데이터 읽기
-    const existing = rosterSheet.getRange(autoStart, 1, MAX, 4).getValues();
+    const existing = rosterSheet.getRange(autoStart, 1, slots, 4).getValues();
 
     // 합격자 key set 구성
     const maleKeySet   = {};
@@ -953,23 +993,23 @@ function updateRosterSheet() {
     });
 
     // 합격자 먼저, 수동 추가 뒤에 배치
-    const finalM = male.concat(manualM).slice(0, MAX);
-    const finalF = female.concat(manualF).slice(0, MAX);
+    const finalM = male.concat(manualM).slice(0, capM);
+    const finalF = female.concat(manualF).slice(0, capF);
 
-    // MAX 전체 행 덮어쓰기 (빈 슬롯 포함)
+    // 섹션 전체 행 덮어쓰기 (빈 슬롯 포함)
     const fullRows = [];
-    for (let i = 0; i < MAX; i++) {
+    for (let i = 0; i < slots; i++) {
       fullRows.push([
         (finalM[i] || ['', ''])[0], (finalM[i] || ['', ''])[1],
         (finalF[i] || ['', ''])[0], (finalF[i] || ['', ''])[1]
       ]);
     }
-    rosterSheet.getRange(autoStart, 1, MAX, 4).setValues(fullRows);
+    rosterSheet.getRange(autoStart, 1, slots, 4).setValues(fullRows);
 
-    // 날짜 헤더 수식 (해당 섹션 25행만 카운트)
-    const dataEnd = autoStart + MAX - 1;
+    // 날짜 헤더 수식 (해당 섹션 칸만 카운트)
+    const dataEnd = autoStart + slots - 1;
     rosterSheet.getRange(startRow, 1).setFormula(
-      '="📅 ' + label + '  남성 "&COUNTA(A' + autoStart + ':A' + dataEnd + ')&"/' + MAX + '명  ·  여성 "&COUNTA(C' + autoStart + ':C' + dataEnd + ')&"/' + MAX + '명"'
+      '="📅 ' + label + '  남성 "&COUNTA(A' + autoStart + ':A' + dataEnd + ')&"/' + capM + '명  ·  여성 "&COUNTA(C' + autoStart + ':C' + dataEnd + ')&"/' + capF + '명"'
     );
   });
 }
